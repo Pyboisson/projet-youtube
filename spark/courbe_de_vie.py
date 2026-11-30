@@ -47,8 +47,9 @@ def construire(edges, sommes):
     rows = []
     for k in range(K):
         dl, da, n = sommes.get(k, (0, 0, 0))
-        rows.append(dict(tranche=k, age_min=edges[k], age_max=edges[k + 1], g=g[k],
-                         lnF_min=lnF[k], lnF_max=lnF[k + 1], n_intervalles=int(n),
+        # float() partout : Spark refuse une colonne qui mélange entiers et décimaux
+        rows.append(dict(tranche=k, age_min=float(edges[k]), age_max=float(edges[k + 1]), g=float(g[k]),
+                         lnF_min=float(lnF[k]), lnF_max=float(lnF[k + 1]), n_intervalles=int(n),
                          F_min=math.exp(lnF[k]), F_max=math.exp(lnF[k + 1])))
     return rows
 
