@@ -4,3 +4,6 @@ __pycache__/
 
 # Documents personnels
 Docs perso/
+
+# Sorties générées par le pipeline (récupérables dans les artefacts GitHub Actions)
+rapport/

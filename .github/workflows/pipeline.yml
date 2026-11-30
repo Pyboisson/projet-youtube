@@ -1,0 +1,52 @@
+name: pipeline-spark-silver-gold
+# Traitement complet dans le cloud (machines GitHub) :
+#   Bronze (Atlas) -> Spark Silver -> Spark Gold (Atlas) -> validation + figures (artefact)
+on:
+  schedule:
+    - cron: "30 5 * * *"   # une fois par jour, 05:30 UTC
+  workflow_dispatch: {}    # lancement manuel : onglet Actions ou `gh workflow run pipeline.yml`
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MONGO_URI: ${{ secrets.MONGO_URI }}
+      MONGO_DB: youtube
+      PYTHONIOENCODING: utf-8
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-analyse.txt
+      - uses: actions/cache@v4          # jars du connecteur MongoDB (téléchargés par Spark)
+        with:
+          path: ~/.ivy2
+          key: ivy-mongo-spark-10.4.0
+      - run: pip install -r requirements-analyse.txt
+
+      - name: Exploration et qualité des données (Bronze)
+        run: python analyse/01_exploration.py
+      - name: Spark - couche Silver
+        run: python spark/silver.py
+      - name: Spark - couche Gold
+        run: python spark/gold.py
+      - name: Courbe de vie - validation hors échantillon
+        run: python analyse/02_courbe_de_vie.py
+      - name: Figures et chiffres clés
+        run: python analyse/03_graphiques.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rapport-figures
+          path: rapport/
+          retention-days: 30
