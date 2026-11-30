@@ -40,11 +40,14 @@ def read(spark, coll, pipeline=None):
     return r.load()
 
 
-def write(df, coll):
+def write(df, coll, partitions=4):
     """Écrase la collection cible (les couches Silver/Gold sont recalculées à chaque exécution)."""
     df = df.cache()          # évite de recalculer toute la chaîne pour le count puis l'écriture
     n = df.count()
-    (df.repartition(4).write.format("mongodb").mode("overwrite")
-     .option("database", DB).option("collection", coll).save())
+    # Écriture en parallèle (1 connexion par partition), lots non ordonnés : MongoDB
+    # n'attend pas la fin d'un document pour traiter le suivant.
+    (df.repartition(partitions).write.format("mongodb").mode("overwrite")
+     .option("database", DB).option("collection", coll)
+     .option("ordered", "false").option("maxBatchSize", "2000").save())
     print(f"  -> {coll} : {n} documents", flush=True)
     return df

@@ -74,5 +74,5 @@ silver_views_hourly = (pairs
 print("Écriture Silver :")
 write(silver_videos, "silver_videos")
 write(silver_snapshots, "silver_snapshots")
-write(silver_views_hourly, "silver_views_hourly")
+write(silver_views_hourly, "silver_views_hourly", partitions=16)   # ~440 000 lignes : la plus grosse table
 spark.stop()
