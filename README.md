@@ -103,9 +103,20 @@ Une vidéo fait **17 %** de ses vues finales en 24 h, **48 %** au bout d'un mois
 
 La méthode **non paramétrique** retenue prédit les vues d'une période non vue pendant l'apprentissage avec **−2,7 %** d'erreur. Les courbes classiques font beaucoup moins bien : log-normale −32 %, exponentielle +247 %.
 
-### Machine learning
+### Machine learning (Colab)
 
-Voir le notebook : les scores, l'importance des variables, l'effet de la durée, de l'heure et des mots du titre, et les vidéos qui sur-performent ou sous-performent.
+**Question :** qu'est-ce qui fait le succès (le *potentiel de vues*) d'une vidéo, à partir de caractéristiques connues avant sa publication ?
+
+| Modèle | R² validation croisée | R² sans la date (contenu seul) | Erreur médiane, test temporel |
+|---|---|---|---|
+| Référence naïve | 0,00 | — | 76 % |
+| Régression linéaire (Ridge) | 0,56 | 0,32 | 46 % |
+| **Forêt aléatoire** | **0,69** | **0,39** | 54 % |
+
+- **Date de publication** : c'est la variable dominante. Elle traduit la croissance de la chaîne, qui a franchi un palier fin 2025.
+- **À date égale, le contenu explique 39 %** des écarts. Les vidéos longues font plus de vues (~6 700 vues à 12 min, ~12 500 à 58 min), tout comme les sujets « jungle », « rank », « guide » et « tuto ». L'heure de publication n'a pas d'effet mesurable.
+- **Les guides et tutoriels « evergreen »** font 8 à 21 fois leur potentiel prédit.
+- **Limite :** le modèle n'extrapole pas la croissance future (R² négatif sur les vidéos les plus récentes).
 
 ---
 
