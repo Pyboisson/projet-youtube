@@ -131,6 +131,8 @@ Tout s'exécute dans le cloud. Prérequis : les secrets `YOUTUBE_API_KEY` et `MO
 | Notebook ML (automatique après chaque pipeline) | `gh workflow run ml.yml`, ou le badge **Open in Colab** (ajouter le secret Colab `MONGO_URI`) |
 | Récupérer les figures et le notebook exécuté | `gh run download --name rapport-figures` · `gh run download --name notebook-ml-execute` |
 
+Pour exécuter un script hors de GitHub Actions, copier [`.env.example`](.env.example) en `.env` et le remplir. Le fichier `.env` est ignoré par git : les vraies valeurs ne sont jamais commitées, et dans le cloud elles viennent des secrets GitHub et Colab.
+
 Les hypothèses du modèle de revenu (RPM, CPM, part monétisée, saisonnalité) sont dans [`spark/parametres.py`](spark/parametres.py). Pour ajouter le RPM réel du créateur, renseigner `APPROCHE_C`.
 
 ---
@@ -158,11 +160,14 @@ Les hypothèses du modèle de revenu (RPM, CPM, part monétisée, saisonnalité)
 ## Arborescence
 
 ```
-.github/workflows/   collect.yml (extraction) · pipeline.yml (Spark + figures) · ml.yml (notebook ML)
-ingestion/           collect.py, check_db.py
-spark/               common.py, silver.py, gold.py, courbe_de_vie.py, parametres.py
-analyse/             01_exploration.py, 02_courbe_de_vie.py, 03_graphiques.py
-notebooks/           ml_potentiel_videos.ipynb (Colab)
-docs/figures/        figures générées par le pipeline
-docs/captures/       captures d'écran des services cloud
+.github/workflows/      collect.yml (extraction) · pipeline.yml (Spark + figures) · ml.yml (notebook ML)
+ingestion/              collect.py (collecte), check_db.py (contrôle de la base), requirements.txt
+spark/                  common.py, silver.py, gold.py, courbe_de_vie.py, parametres.py,
+                        test_connexion.py (test de lecture Atlas depuis Spark)
+analyse/                01_exploration.py, 02_courbe_de_vie.py, 03_graphiques.py
+notebooks/              ml_potentiel_videos.ipynb (Colab), requirements.txt
+docs/figures/           figures générées par le pipeline
+docs/captures/          captures d'écran des services cloud
+requirements-analyse.txt  dépendances du pipeline Spark et des figures
+.env.example            modèle des variables d'environnement (sans valeurs réelles)
 ```
